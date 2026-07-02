@@ -238,6 +238,6 @@ CustomFieldSchema.statics.restore = (path, mode = "upsert") => {
 */
 
 var CustomField = mongoose.model('CustomField', CustomFieldSchema);
-CustomField.syncIndexes()
+CustomField.syncIndexes().catch(err => console.warn('CustomField index sync failed:', err.message))
 module.exports = CustomField;
 

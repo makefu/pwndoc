@@ -74,5 +74,5 @@ ImageSchema.statics.delete = (imageId) => {
 */
 
 var Image = mongoose.model('Image', ImageSchema)
-Image.syncIndexes()
+Image.syncIndexes().catch(err => console.warn('Image index sync failed:', err.message))
 module.exports = Image

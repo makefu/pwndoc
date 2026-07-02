@@ -251,5 +251,5 @@ AuditTypeSchema.statics.restore = (path, mode = "upsert") => {
 */
 
 var AuditType = mongoose.model('AuditType', AuditTypeSchema);
-AuditType.syncIndexes();
+AuditType.syncIndexes().catch(err => console.warn('AuditType index sync failed:', err.message));
 module.exports = AuditType;

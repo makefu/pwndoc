@@ -8,7 +8,7 @@ module.exports = function(app) {
     const acl = require('../lib/auth.js').acl;
     const utils = require('../lib/utils')
 
-    const backupPath = `${__basedir}/../backup`
+    const backupPath = require('../lib/paths').backup
     const backupTmpPath = `${backupPath}/tmpBackup`
     const restoreTmpPath = `${backupPath}/tmpRestore`
     const STATE_IDLE = 'idle'

@@ -98,6 +98,7 @@ TemplateSchema.statics.delete = (templateId) => {
 TemplateSchema.statics.backup = (path) => {
     return new Promise(async (resolve, reject) => {
         const fs = require('fs')
+        const pwndocPaths = require('../lib/paths')
 
         function exportTemplatesPromise() {
             return new Promise((resolve, reject) => {
@@ -125,7 +126,7 @@ TemplateSchema.statics.backup = (path) => {
                 });
 
                 writeStream.on('finish', () => {
-                    fs.cpSync(`${__basedir}/../report-templates`, `${path}/report-templates`, {recursive: true})
+                    fs.cpSync(pwndocPaths.reportTemplates, `${path}/report-templates`, {recursive: true})
                     resolve('ok');
                 });
             
@@ -149,6 +150,7 @@ TemplateSchema.statics.backup = (path) => {
 TemplateSchema.statics.restore = (path, mode = "upsert") => {
     return new Promise(async (resolve, reject) => {
         const fs = require('fs')
+        const pwndocPaths = require('../lib/paths')
 
         function importTemplatesPromise() {
             let documents = []
@@ -213,7 +215,7 @@ TemplateSchema.statics.restore = (path, mode = "upsert") => {
             if (mode === "revert") 
                 await Template.deleteMany()
             await importTemplatesPromise()
-            fs.cpSync(`${path}/report-templates`, `${__basedir}/../report-templates`, {recursive: true})
+            fs.cpSync(`${path}/report-templates`, pwndocPaths.reportTemplates, {recursive: true})
             resolve()
         }
         catch (error) {

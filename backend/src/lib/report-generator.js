@@ -13,6 +13,8 @@ let expressionParser = require('docxtemplater/expressions.js')
 var ImageModule = require('docxtemplater-image-module-pwndoc');
 var sizeOf = require('image-size');
 var utils = require('./utils');
+var paths = require('./paths');
+var path = require('path');
 var _ = require('lodash');
 var Image = require('mongoose').model('Image');
 var Settings = require('mongoose').model('Settings');
@@ -22,7 +24,7 @@ var $t
 
 // Generate document with docxtemplater
 async function generateDoc(audit) {
-    var templatePath = `${__basedir}/../report-templates/${audit.template.name}.${audit.template.ext || 'docx'}`
+    var templatePath = path.join(paths.reportTemplates, `${audit.template.name}.${audit.template.ext || 'docx'}`)
     var content = fs.readFileSync(templatePath, "binary");
     
     var zip = new PizZip(content);

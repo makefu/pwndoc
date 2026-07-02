@@ -214,6 +214,6 @@ CustomSectionSchema.statics.restore = (path, mode = "upsert") => {
 */
 
 var CustomSection = mongoose.model('CustomSection', CustomSectionSchema);
-CustomSection.syncIndexes();
+CustomSection.syncIndexes().catch(err => console.warn('CustomSection index sync failed:', err.message));
 module.exports = CustomSection;
 

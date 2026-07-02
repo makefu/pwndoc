@@ -4,6 +4,7 @@ module.exports = function(app) {
     var Template = require('mongoose').model('Template');
     var acl = require('../lib/auth').acl;
     var utils = require('../lib/utils');
+    var paths = require('../lib/paths');
     var fs = require('fs');
 
     // Get templates list
@@ -33,7 +34,7 @@ module.exports = function(app) {
         Template.create(template)
         .then(data => {
             var fileBuffer = Buffer.from(req.body.file, 'base64');
-            fs.writeFileSync(`${__basedir}/../report-templates/${template.name}.${template.ext}`, fileBuffer);
+            fs.writeFileSync(`${paths.reportTemplates}/${template.name}.${template.ext}`, fileBuffer);
             Response.Created(res, data);
         })
         .catch(err => Response.Internal(res, err))
@@ -68,13 +69,13 @@ module.exports = function(app) {
         .then(data => {
             // Update name only
             if (req.body.name && !req.body.file) {
-                fs.renameSync(`${__basedir}/../report-templates/${data.name}.${data.ext || 'docx'}`, `${__basedir}/../report-templates/${req.body.name}.${data.ext || 'docx'}`);
+                fs.renameSync(`${paths.reportTemplates}/${data.name}.${data.ext || 'docx'}`, `${paths.reportTemplates}/${req.body.name}.${data.ext || 'docx'}`);
             }
             // Update both name and file
             else if (req.body.name && req.body.file && req.body.ext) {
                 var fileBuffer = Buffer.from(req.body.file, 'base64');
-                try {fs.unlinkSync(`${__basedir}/../report-templates/${data.name}.${data.ext || 'docx'}`)} catch {}
-                fs.writeFileSync(`${__basedir}/../report-templates/${req.body.name}.${req.body.ext}`, fileBuffer);
+                try {fs.unlinkSync(`${paths.reportTemplates}/${data.name}.${data.ext || 'docx'}`)} catch {}
+                fs.writeFileSync(`${paths.reportTemplates}/${req.body.name}.${req.body.ext}`, fileBuffer);
             }
             Response.Ok(res, 'Template updated successfully');
         })
@@ -90,7 +91,7 @@ module.exports = function(app) {
     app.delete("/api/templates/:templateId", acl.hasPermission('templates:delete'), function(req, res) {
         Template.delete(req.params.templateId)
         .then(data => {
-            fs.unlinkSync(`${__basedir}/../report-templates/${data.name}.${data.ext || 'docx'}`)
+            fs.unlinkSync(`${paths.reportTemplates}/${data.name}.${data.ext || 'docx'}`)
             Response.Ok(res, 'Template deleted successfully');
         })
         .catch(err => {
@@ -106,7 +107,7 @@ module.exports = function(app) {
      app.get("/api/templates/download/:templateId", acl.hasPermission('templates:read'), function(req, res) {
         Template.getOne(req.params.templateId)
         .then(data => {
-            var file = `${__basedir}/../report-templates/${data.name}.${data.ext || 'docx'}`
+            var file = `${paths.reportTemplates}/${data.name}.${data.ext || 'docx'}`
             res.download(file, `${data.name}.${data.ext}`)
         })
         .catch(err => Response.Internal(res, err))

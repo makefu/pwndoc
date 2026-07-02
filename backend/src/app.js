@@ -1,10 +1,13 @@
 var fs = require('fs');
+var path = require('path');
 var express = require('express');
 var app = express();
 
+var paths = require('./lib/paths');
+
 var https = require('https').Server({
-  key: fs.readFileSync(__dirname+'/../ssl/server.key'),
-  cert: fs.readFileSync(__dirname+'/../ssl/server.cert'),
+  key: fs.readFileSync(path.join(paths.sslDir, 'server.key')),
+  cert: fs.readFileSync(path.join(paths.sslDir, 'server.cert')),
 
   // TLS Versions
 	maxVersion: 'TLSv1.3',

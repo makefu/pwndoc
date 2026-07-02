@@ -279,5 +279,5 @@ RoleSchema.statics.restore = (path, mode = "upsert") => {
 }
 
 var Role = mongoose.model('Role', RoleSchema);
-Role.syncIndexes();
+Role.syncIndexes().catch(err => console.warn('Role index sync failed:', err.message));
 module.exports = Role;

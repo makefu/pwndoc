@@ -1,18 +1,32 @@
 // Dynamic generation of JWT Secret if not exist (different for each environnment)
 var fs = require('fs')
+var path = require('path')
+var paths = require('./paths')
 var env = process.env.NODE_ENV || 'dev'
-var config = require('../config/config.json')
+// Load persisted config from the writable state location if present, otherwise
+// seed from the config shipped alongside the source. The generated JWT secrets
+// are written back to the state location so they survive restarts (reading and
+// writing the same path is what makes persistence work).
+var config
+if (fs.existsSync(paths.configFile)) {
+    config = JSON.parse(fs.readFileSync(paths.configFile, 'utf8'))
+} else {
+    config = require('../config/config.json')
+}
 var permissionsCatalog = require('./permissions-catalog')
+
+function persistConfig() {
+    fs.mkdirSync(path.dirname(paths.configFile), { recursive: true })
+    fs.writeFileSync(paths.configFile, JSON.stringify(config, null, 4))
+}
 
 if (!config[env].jwtSecret) {
     config[env].jwtSecret = require('crypto').randomBytes(32).toString('hex')
-    var configString = JSON.stringify(config, null, 4)
-    fs.writeFileSync(`${__basedir}/config/config.json`, configString)
+    persistConfig()
 }
 if (!config[env].jwtRefreshSecret) {
     config[env].jwtRefreshSecret = require('crypto').randomBytes(32).toString('hex')
-    var configString = JSON.stringify(config, null, 4)
-    fs.writeFileSync(`${__basedir}/config/config.json`, configString)
+    persistConfig()
 }
 
 var jwtSecret = config[env].jwtSecret

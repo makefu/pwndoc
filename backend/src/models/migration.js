@@ -7,5 +7,5 @@ var MigrationSchema = new Schema({
 }, {timestamps: true});
 
 var Migration = mongoose.model('Migration', MigrationSchema);
-Migration.syncIndexes();
+Migration.syncIndexes().catch(err => console.warn('Migration index sync failed:', err.message));
 module.exports = Migration;
